@@ -1,31 +1,46 @@
-[tool.poetry]
+[project]
 name = "medimetrics"
 version = "0.1.0"
-description = "Medical Image Metrics"
-authors = "Melanie Dohmen"
+description = "Similarity and quality metrics for MR images"
 readme = "README.md"
+license = { file = "LICENSE" }
+authors = [
+    { name = "Melanie Dohmen" },
+    { name = "M. A. Klemens" },
+    { name = "I. M. Baltruschat" },
+    { name = "T. Truong" },
+    { name = "Matthias Lenga" },
+]
+requires-python = ">=3.9,<3.12"
+dependencies = [
+    "numpy>=1.24.2,<2",
+    "pillow>=11.0.0,<12",
+    "scipy==1.11.4",
+    "torch==2.0.1",
+    "torchvision==0.15.2",
+    "lpips>=0.1.4,<0.2",
+    "brisque>=0.0.16,<0.0.17",
+    # brisque uses svmutil.PRECOMPUTED, which was removed in libsvm-official 3.36
+    "libsvm-official<3.36",
+    "scikit-image==0.22.0",
+    "opencv-python==4.9.0.80",
+    "elasticdeform>=0.5.1,<0.6",
+]
 
+[project.urls]
+Repository = "https://github.com/Bayer-Group/mr-image-metrics"
+Paper = "https://doi.org/10.1038/s41598-025-87358-0"
 
-[tool.poetry.dependencies]
-python = "~3.9.6"
-numpy = "^1.24.2"
-pillow = "^11.0.0"
-scipy = "1.11.4"
-torch = { version = "2.0.1", source="torch"}
-torchvision = { version = "0.15.2", source="torch"}
-lpips = "^0.1.4"
-brisque = "^0.0.16"
-scikit-image = "0.22.0"
-opencv-python = "4.9.0.80"
-elasticdeform = "^0.5.1"
+[dependency-groups]
+dev = [
+    "nibabel>=5.0.1,<6",
+    "pytest>=8.3.3,<9",
+    "pre-commit>=4.0.1,<5",
+]
 
-[[tool.poetry.source]]
-name = "torch"
-url = "https://download.pytorch.org/whl/cu118"
-secondary = true
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
 
-[tool.poetry.group.dev.dependencies]
-nibabel = "^5.0.1"
-pytest = "^8.3.3"
-pre-commit = "^4.0.1"
-pyrootutils = "^1.0.4"
+[tool.hatch.build.targets.wheel]
+packages = ["medimetrics"]

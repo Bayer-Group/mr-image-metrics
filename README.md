@@ -7,11 +7,33 @@ Dohmen, M., Klemens, M.A., Baltruschat, I.M., Truong, T., Lenga, M., Similarity 
 
 # Installation
 
-Clone repository
+Requires Python 3.9–3.11. We recommend [uv](https://docs.astral.sh/uv/getting-started/installation/).
+
+Install directly from GitHub into your current environment:
 
 ```
-cd into iml-medical-image-metrics
-pip install medimetrics
+uv pip install git+https://github.com/Bayer-Group/mr-image-metrics.git
+```
+
+or add it as a dependency to your own uv project:
+
+```
+uv add git+https://github.com/Bayer-Group/mr-image-metrics.git
+```
+
+(Plain `pip install git+https://github.com/Bayer-Group/mr-image-metrics.git` works as well.)
+
+PyTorch is installed from PyPI. If you need a build for a specific CUDA version, install `torch==2.0.1` and `torchvision==0.15.2` following the [PyTorch instructions](https://pytorch.org/get-started/previous-versions/#v201) first.
+
+On headless Linux machines (Docker, servers), OpenCV may fail with `ImportError: libGL.so.1`. Install the system library with `sudo apt-get install -y libgl1`.
+
+## Development
+
+```
+git clone https://github.com/Bayer-Group/mr-image-metrics.git
+cd mr-image-metrics
+uv sync                       # creates .venv with all dependencies (uv downloads Python if needed)
+uv run pytest tests/test.py   # run the tests
 ```
 
 # Example Usage

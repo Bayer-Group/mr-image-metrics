@@ -2,14 +2,13 @@ import os
 from typing import Any, List
 
 import numpy as np
-import pyrootutils
 import torch
 import torch.nn.functional as F
 from torchvision import models
 
 from medimetrics.base import FullRefMetric
 
-root = pyrootutils.setup_root(__file__, indicator=".project-root", pythonpath=True, dotenv=True)
+_DATA_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
 class L2pooling(torch.nn.Module):
@@ -69,7 +68,7 @@ class DISTNet(torch.nn.Module):
         self.alpha.data.normal_(0.1, 0.01)
         self.beta.data.normal_(0.1, 0.01)
 
-        weights = torch.load(os.path.join(root, "medimetrics/metrics/DISTS.pt"))
+        weights = torch.load(os.path.join(_DATA_DIR, "DISTS.pt"))
         self.alpha.data = weights["alpha"]
         self.beta.data = weights["beta"]
 

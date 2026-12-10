@@ -3,14 +3,13 @@ import os
 from typing import Any, List, Optional, Tuple
 
 import numpy as np
-import pyrootutils
 from PIL import Image
 from scipy import special
 from scipy.io import loadmat
 from scipy.linalg import pinv
 from scipy.ndimage import correlate1d
 
-root = pyrootutils.setup_root(__file__, indicator=".project-root", pythonpath=True, dotenv=True)
+_DATA_DIR = os.path.dirname(os.path.abspath(__file__))
 
 from medimetrics.base import NonRefMetric
 
@@ -42,7 +41,7 @@ class NIQE(NonRefMetric):
         """
 
         # load trained parameters:
-        params = loadmat(os.path.join(root, "medimetrics", "metrics", "niqe.mat"))
+        params = loadmat(os.path.join(_DATA_DIR, "niqe.mat"))
         pop_mu = np.ravel(params["pop_mu"])
         pop_cov = params["pop_cov"]
 
