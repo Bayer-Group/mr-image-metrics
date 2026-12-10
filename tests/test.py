@@ -1,7 +1,12 @@
-from typing import Dict, Tuple, Type
+import json
+import sys
+from pathlib import Path
+from typing import Dict, List, Tuple, Type, Union
 
 import numpy as np
+import pytest
 from pytest import approx
+from skimage.data import shepp_logan_phantom
 
 from medimetrics.base import Distortion, FullRefMetric, NonRefMetric
 from medimetrics.distortions import (
@@ -149,6 +154,97 @@ def test_all_distortions() -> None:
         assert diff == approx(result[1], rel=1e-5)
 
 
+# Regression test on a structured image: every metric is evaluated on a Shepp-Logan phantom under every
+# distortion and compared against stored reference values, so that dependency upgrades (torch, Pillow, ...)
+# which change metric values are detected. Regenerate the reference file with:
+#     python tests/test.py --update-golden
+GOLDEN_FILE = Path(__file__).parent / "data" / "phantom_golden.json"
+
+FULL_REF_METRICS: List[Type[FullRefMetric]] = [SSIM, MSSSIM, CWSSIM, PSNR, MSE, MAE, NMSE, LPIPS, DISTS, NMI, PCC]
+NON_REF_METRICS: List[Type[NonRefMetric]] = [
+    BlurWidths,
+    BlurJNB,
+    BlurCPBD,
+    MeanTotalVar,
+    VarLaplace,
+    NIQE,
+    BRISQUE,
+    MeanBlur,
+    BlurEffect,
+    BlurRatio,
+    MLC,
+    MSLC,
+]
+SEG_METRICS: List[Type[FullRefMetric]] = [DICE]
+ALL_METRICS = FULL_REF_METRICS + NON_REF_METRICS + SEG_METRICS
+DISTORTIONS: List[Type[Distortion]] = [
+    BiasField,
+    Stripes,
+    Ghosting,
+    GaussianNoise,
+    GaussianBlur,
+    GammaLow,
+    GammaHigh,
+    ShiftIntensity,
+    ReplaceArtifact,
+    Translation,
+    ElasticDeformation,
+]
+SEG_THRESHOLD = 1000
+
+
+def make_phantom_cases() -> Dict[str, Tuple[np.ndarray, np.ndarray]]:
+    """(reference, distorted) pairs: 200x200 Shepp-Logan phantom with MR-like intensities, each distortion at
+    strength 3 of 5."""
+    phantom = shepp_logan_phantom().reshape(200, 2, 200, 2).mean(axis=(1, 3))  # 400x400 -> 200x200
+    image_true = (phantom * 4000).astype(np.float32)
+    cases = {}
+    for distortion in DISTORTIONS:
+        np.random.seed(42)
+        cases[distortion.__name__] = (image_true, distortion(5)(image_true.copy(), 3).astype(np.float32))
+    return cases
+
+
+def compute_metric(
+    metric_class: Union[Type[FullRefMetric], Type[NonRefMetric]], cases: Dict[str, Tuple[np.ndarray, np.ndarray]]
+) -> Dict[str, float]:
+    metric = metric_class()  # one instance for all cases: CWSSIM builds its filter pyramid only once (~30 s)
+    results = {}
+    for name, (image_true, image_test) in cases.items():
+        if metric_class in SEG_METRICS:
+            value = metric.compute(image_true > SEG_THRESHOLD, image_test > SEG_THRESHOLD)
+        elif issubclass(metric_class, NonRefMetric):
+            value = metric.compute(image_test)
+        else:
+            value = metric.compute(image_true, image_test)
+        results[name] = float(value)
+    return results
+
+
+@pytest.fixture(scope="module")
+def phantom_cases() -> Dict[str, Tuple[np.ndarray, np.ndarray]]:
+    return make_phantom_cases()
+
+
+@pytest.mark.parametrize("metric_class", ALL_METRICS, ids=lambda m: m.__name__)
+def test_metric_regression_phantom(
+    metric_class: Union[Type[FullRefMetric], Type[NonRefMetric]], phantom_cases: Dict[str, Tuple[np.ndarray, np.ndarray]]
+) -> None:
+    expected = json.loads(GOLDEN_FILE.read_text())[metric_class.__name__]
+    assert compute_metric(metric_class, phantom_cases) == approx(expected, rel=1e-5)
+
+
+def update_golden() -> None:
+    cases = make_phantom_cases()
+    golden = {metric_class.__name__: compute_metric(metric_class, cases) for metric_class in ALL_METRICS}
+    GOLDEN_FILE.parent.mkdir(exist_ok=True)
+    GOLDEN_FILE.write_text(json.dumps(golden, indent=2) + "\n")
+    print(f"Wrote {GOLDEN_FILE}")
+
+
 if __name__ == "__main__":
-    test_all_metrics()
-    test_all_distortions()
+    if "--update-golden" in sys.argv:
+        update_golden()
+    else:
+        test_all_metrics()
+        test_all_distortions()
