@@ -76,7 +76,7 @@ from medimetrics.metrics import DISTS
 dists = DISTS(device="cuda")
 ```
 
-Results on a GPU can differ slightly from CPU results, for example because recent NVIDIA GPUs use the lower-precision TF32 format for convolutions by default.
+Results on a GPU can differ slightly from CPU results.
 
 # Metrics
 
