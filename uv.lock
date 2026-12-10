@@ -15,18 +15,24 @@ resolution-markers = [
 
 [[package]]
 name = "brisque"
-version = "0.0.16"
+version = "0.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "libsvm-official" },
     { name = "numpy" },
-    { name = "opencv-python" },
+    { name = "requests", version = "2.32.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
+    { name = "requests", version = "2.34.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.10'" },
     { name = "scikit-image" },
     { name = "scipy" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/7b/f4/7f47afe23b9228aba4b91b7d34f56afd9b8c47454d193f2eeab8b743095a/brisque-0.0.16.tar.gz", hash = "sha256:10d9498a5f8b4f43660203ac2dfab11514d9937d9f09cb694805c8fd7e57b0a4", size = 141076, upload-time = "2024-05-02T13:10:47.326Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/cc/4b/ab4cb5141e83b097f79bdebbe5b4eaa5224cfb4ecad5aa830097070a4676/brisque-0.2.0.tar.gz", hash = "sha256:0132097db969874d531b0a86bf96a25035f6fbe7333b1c0b2bccea51d588012a", size = 158564, upload-time = "2026-02-22T14:06:07.873Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/04/ca/31d0eaac691d01ac80fc9e903dc66616eb32ae6615fcefc90c1259917355/brisque-0.0.16-py3-none-any.whl", hash = "sha256:2abfb0ecbb8d392e4d8697d55854087a74cbf51bd2f7fee9bd39c1e6f2277683", size = 140097, upload-time = "2024-05-02T13:10:45.652Z" },
+    { url = "https://files.pythonhosted.org/packages/d9/9d/18a793cfce3f37acf2913b3699443e3a1b19db25fef0f6388da52d6cd364/brisque-0.2.0-py3-none-any.whl", hash = "sha256:56f1839e5179a294d0598d63b2ee488fcbedeac7cee3e32c7c8d06c30a6269e1", size = 155541, upload-time = "2026-02-22T14:06:06.453Z" },
+]
+
+[package.optional-dependencies]
+opencv-python-headless = [
+    { name = "opencv-python-headless" },
 ]
 
 [[package]]
@@ -456,19 +462,25 @@ wheels = [
 
 [[package]]
 name = "libsvm-official"
-version = "3.35.0"
+version = "3.37.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "scipy" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/fa/24/09d84165dfcefa768e6e5e49aef8925a1d8dea4629646e6191c0b9bae424/libsvm_official-3.35.0.tar.gz", hash = "sha256:3432bb74ea9c1e0c0553fc5079f1e8a703307489d3e9ffd4adcf0152d38d6966", size = 39796, upload-time = "2024-09-01T08:25:02.37Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a4/a0/6cafa26e4f3676ac12f5d8d62203e4fda4526391d8813be32d7540a07029/libsvm_official-3.37.0.tar.gz", hash = "sha256:50dc3e118a92b43554160c2095d7f06325751a7b5dad097e401e11b64820d2cf", size = 40754, upload-time = "2025-12-29T12:06:59.746Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/52/ed/d36293a68455b61b287eb9f6418aa574b0a91a48be3174cc20b041bca88f/libsvm_official-3.35.0-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:a6c66c1cbf391a037782f5eef64c8432baa25cc0815f2f85b3f5210c7d2973ca", size = 213739, upload-time = "2024-09-01T08:24:36.42Z" },
-    { url = "https://files.pythonhosted.org/packages/5b/f4/2bb81f8d0a5d8ed00b3c752eecce97a6383eca5804f5d9deda015b80bc28/libsvm_official-3.35.0-cp310-cp310-win_amd64.whl", hash = "sha256:67096e0143b0b9be0bd42fab7bcdd3d5dcb51d15f2de1f6064c9cfbd77418bd5", size = 54667, upload-time = "2024-09-01T08:24:38.818Z" },
-    { url = "https://files.pythonhosted.org/packages/0e/9a/d4e791b693adb24357cc46e3d52a00e6b0b9fd9f15e40abcad7ddc36c703/libsvm_official-3.35.0-cp311-cp311-macosx_10_9_x86_64.whl", hash = "sha256:cb2cdc4570c5d35df67d5b825bae55cdbda02ea5b37d5cc76b26738b369790be", size = 213739, upload-time = "2024-09-01T08:24:41.308Z" },
-    { url = "https://files.pythonhosted.org/packages/45/cf/f318e56133d9f0763e5fb9e07dfb3a101753bec0074ecd3a22ed010fd9a6/libsvm_official-3.35.0-cp311-cp311-win_amd64.whl", hash = "sha256:794e7a2bdff2e5e0ce5cd073b2d737f9ccc60724eb903583b46312cda0fc9dfb", size = 54666, upload-time = "2024-09-01T08:24:43.622Z" },
-    { url = "https://files.pythonhosted.org/packages/66/d1/715f351f53a67e0a60644c5d01bd0b7498ca40069b0fb9089e97f01228c4/libsvm_official-3.35.0-cp39-cp39-macosx_10_9_x86_64.whl", hash = "sha256:dec0c9366dd719fd362249977c1340db1133d578de641c82d30e3718ec5c92d7", size = 213737, upload-time = "2024-09-01T08:24:58.236Z" },
-    { url = "https://files.pythonhosted.org/packages/13/96/31a28e85ba5048505a8971495cdfa9b6695f22f2b8d925ced0a51096ff0a/libsvm_official-3.35.0-cp39-cp39-win_amd64.whl", hash = "sha256:9011fc1b27faa03c939484562bb1979c2d836522a99388e8cc44fed461a2f051", size = 54661, upload-time = "2024-09-01T08:24:59.769Z" },
+    { url = "https://files.pythonhosted.org/packages/a7/48/7c53ff764c354fda407f7625d3c8f9f885f0256f98352352f39dc8c9066b/libsvm_official-3.37.0-cp310-cp310-macosx_15_0_arm64.whl", hash = "sha256:1f22cfece3ec7b331249f04617f376406538c4fed2e2ebf9fbda4be4eec4b714", size = 199704, upload-time = "2025-12-29T12:06:14.097Z" },
+    { url = "https://files.pythonhosted.org/packages/ed/b1/ba53605366cadafbe10ae58750dec30a0692357f24e866079313bfc30230/libsvm_official-3.37.0-cp310-cp310-macosx_15_0_x86_64.whl", hash = "sha256:ad6b1a11fd243ec84afb66f3adfc1deef124f68151932a62ec71f9d301432176", size = 211667, upload-time = "2025-12-29T12:06:16.053Z" },
+    { url = "https://files.pythonhosted.org/packages/1e/dd/ec36bbdf94a5edb67290ea4dde3fb9b6cdea864a2148191a480a34029257/libsvm_official-3.37.0-cp310-cp310-win_amd64.whl", hash = "sha256:6bbd10455807d87be7f2e4e4349455681631657603a1d1527a44c0a2cd3239e6", size = 55454, upload-time = "2025-12-29T12:06:17.421Z" },
+    { url = "https://files.pythonhosted.org/packages/7f/46/0eac0471f7575311fae317e1e71380e8648779ab6a83d3f7b9058ef026cc/libsvm_official-3.37.0-cp310-cp310-win_arm64.whl", hash = "sha256:0f2408c0fbd4cb7d4a4ca7218397357eadd21abf76a207c65d59dc3846768d10", size = 47417, upload-time = "2025-12-29T12:06:18.548Z" },
+    { url = "https://files.pythonhosted.org/packages/cc/a4/7fb54d26ff4816835bbcd3175250265bf973ca9cd7501a4779f1ff6ecd3f/libsvm_official-3.37.0-cp311-cp311-macosx_15_0_arm64.whl", hash = "sha256:c95b0b765fba9d3264d05ef237b3f307e06bdb6b19a452499fe927ca837a5456", size = 199706, upload-time = "2025-12-29T12:06:19.991Z" },
+    { url = "https://files.pythonhosted.org/packages/e1/79/718b4aea9074435b407c66e73f9408df79dcf04f74df083ca48f9b5a9951/libsvm_official-3.37.0-cp311-cp311-macosx_15_0_x86_64.whl", hash = "sha256:bd50052d8efba22df0b66abba5450e794da0671614bd86300cb100a1b41e7317", size = 211665, upload-time = "2025-12-29T12:06:21.859Z" },
+    { url = "https://files.pythonhosted.org/packages/59/20/9bf4e3d9f0449f2d0a85e28b8c17259e04b2724e6a226ad8adc398c082cf/libsvm_official-3.37.0-cp311-cp311-win_amd64.whl", hash = "sha256:cc796738792877b27e79e4f18f39263a1f5d48a14ff9fe203491ceafbbc94f5d", size = 55458, upload-time = "2025-12-29T12:06:23.331Z" },
+    { url = "https://files.pythonhosted.org/packages/94/79/27a333dc7cf6453f17f92a4a090b885d581735348c84ae8a676faff7a4e0/libsvm_official-3.37.0-cp311-cp311-win_arm64.whl", hash = "sha256:5bce3c1c28d10749cfbad41ac7566eab036758fc79a7a22557a002e37a40558a", size = 47416, upload-time = "2025-12-29T12:06:24.43Z" },
+    { url = "https://files.pythonhosted.org/packages/ce/2f/9295d943affc190ca2e331bf70e20ea111ab29240ed72bb523d558ffa805/libsvm_official-3.37.0-cp39-cp39-macosx_15_0_arm64.whl", hash = "sha256:b20351cb59322b356b9c9f54fcdf44d8784d8aeb9b995747046de2cf2f859eb4", size = 199701, upload-time = "2025-12-29T12:06:54.853Z" },
+    { url = "https://files.pythonhosted.org/packages/90/4c/dc784a1c9b854d21f72390cf23ec7d2e455b6e7447aec60de327ec5f3490/libsvm_official-3.37.0-cp39-cp39-macosx_15_0_x86_64.whl", hash = "sha256:ad3a7b898555fbdec4774bf6bac17e415d6d7607606395974a902c126dee1ae7", size = 211659, upload-time = "2025-12-29T12:06:56.249Z" },
+    { url = "https://files.pythonhosted.org/packages/b9/85/91a4417c792b96b559e608a9db548ab58824eb2fc866ef824fb861312bd3/libsvm_official-3.37.0-cp39-cp39-win_amd64.whl", hash = "sha256:060c5e4d92a4a5bb39d4f3c05adc94d7009f43413b7908e8facde35c785e15ca", size = 55451, upload-time = "2025-12-29T12:06:57.464Z" },
+    { url = "https://files.pythonhosted.org/packages/2b/8b/6a76d59ab529ac0fa478ffa6e5a160726d240b3232077e04774a673632ff/libsvm_official-3.37.0-cp39-cp39-win_arm64.whl", hash = "sha256:11ce1632c2a970a1ed75917399e4b6e747122b069b46746bb00ba1486f8cce25", size = 47413, upload-time = "2025-12-29T12:06:58.698Z" },
 ]
 
 [[package]]
@@ -554,12 +566,11 @@ name = "medimetrics"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
-    { name = "brisque" },
+    { name = "brisque", extra = ["opencv-python-headless"] },
     { name = "elasticdeform" },
-    { name = "libsvm-official" },
     { name = "lpips" },
     { name = "numpy" },
-    { name = "opencv-python" },
+    { name = "opencv-python-headless" },
     { name = "pillow" },
     { name = "scikit-image" },
     { name = "scipy" },
@@ -579,12 +590,11 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "brisque", specifier = ">=0.0.16,<0.0.17" },
+    { name = "brisque", extras = ["opencv-python-headless"], specifier = ">=0.2.0,<0.3" },
     { name = "elasticdeform", specifier = ">=0.5.1,<0.6" },
-    { name = "libsvm-official", specifier = "<3.36" },
     { name = "lpips", specifier = ">=0.1.4,<0.2" },
     { name = "numpy", specifier = ">=1.24.2,<2" },
-    { name = "opencv-python", specifier = "==4.9.0.80" },
+    { name = "opencv-python-headless", specifier = "==4.9.0.80" },
     { name = "pillow", specifier = ">=11.0.0,<12" },
     { name = "scikit-image", specifier = "==0.22.0" },
     { name = "scipy", specifier = "==1.11.4" },
@@ -888,20 +898,20 @@ wheels = [
 ]
 
 [[package]]
-name = "opencv-python"
+name = "opencv-python-headless"
 version = "4.9.0.80"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numpy" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/25/72/da7c69a3542071bf1e8f65336721b8b2659194425438d988f79bc14ed9cc/opencv-python-4.9.0.80.tar.gz", hash = "sha256:1a9f0e6267de3a1a1db0c54213d022c7c8b5b9ca4b580e80bdc58516c922c9e1", size = 92896686, upload-time = "2023-12-31T13:34:08.899Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/3d/b2/c308bc696bf5d75304175c62222ec8af9a6d5cfe36c14f19f15ea9d1a132/opencv-python-headless-4.9.0.80.tar.gz", hash = "sha256:71a4cd8cf7c37122901d8e81295db7fb188730e33a0e40039a4e59c1030b0958", size = 92910044, upload-time = "2023-12-31T13:34:50.518Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/35/69/b657974ddcbba54d59d7d62b01e60a8b815e35f415b996e4d355be0ac7b4/opencv_python-4.9.0.80-cp37-abi3-macosx_10_16_x86_64.whl", hash = "sha256:7e5f7aa4486651a6ebfa8ed4b594b65bd2d2f41beeb4241a3e4b1b85acbbbadb", size = 55689340, upload-time = "2023-12-31T14:31:15.606Z" },
-    { url = "https://files.pythonhosted.org/packages/77/df/b56175c3fb5bc058774bdcf35f5a71cf9c3c5b909f98a1c688eb71cd3b1f/opencv_python-4.9.0.80-cp37-abi3-macosx_11_0_arm64.whl", hash = "sha256:71dfb9555ccccdd77305fc3dcca5897fbf0cf28b297c51ee55e079c065d812a3", size = 35354525, upload-time = "2023-12-31T16:38:18.453Z" },
-    { url = "https://files.pythonhosted.org/packages/52/00/2adf376707c7965bb4569f28f73fafe303c404d01047b10e3b52761be086/opencv_python-4.9.0.80-cp37-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:7b34a52e9da36dda8c151c6394aed602e4b17fa041df0b9f5b93ae10b0fcca2a", size = 41289855, upload-time = "2023-12-31T16:39:48.451Z" },
-    { url = "https://files.pythonhosted.org/packages/d9/64/7fdfb9386511cd6805451e012c537073a79a958a58795c4e602e538c388c/opencv_python-4.9.0.80-cp37-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:e4088cab82b66a3b37ffc452976b14a3c599269c247895ae9ceb4066d8188a57", size = 62208946, upload-time = "2023-12-31T13:34:00.941Z" },
-    { url = "https://files.pythonhosted.org/packages/76/9e/db1c2d56c04b97981c06663384f45f28950a73d9acf840c4006d60d0a1ff/opencv_python-4.9.0.80-cp37-abi3-win32.whl", hash = "sha256:dcf000c36dd1651118a2462257e3a9e76db789a78432e1f303c7bac54f63ef6c", size = 28546907, upload-time = "2023-12-31T13:34:03.922Z" },
-    { url = "https://files.pythonhosted.org/packages/c7/ec/9dabb6a9abfdebb3c45b0cc52dec901caafef2b2c7e7d6a839ed86d81e91/opencv_python-4.9.0.80-cp37-abi3-win_amd64.whl", hash = "sha256:3f16f08e02b2a2da44259c7cc712e779eff1dd8b55fdb0323e8cab09548086c0", size = 38624911, upload-time = "2023-12-31T13:34:09.481Z" },
+    { url = "https://files.pythonhosted.org/packages/ac/42/da433fca5733a3ce7e88dd0d4018f70dcffaf48770b5142250815f4faddb/opencv_python_headless-4.9.0.80-cp37-abi3-macosx_10_16_x86_64.whl", hash = "sha256:2ea8a2edc4db87841991b2fbab55fc07b97ecb602e0f47d5d485bd75cee17c1a", size = 55689478, upload-time = "2023-12-31T14:31:30.476Z" },
+    { url = "https://files.pythonhosted.org/packages/32/0c/a59f2a40d6058ee8126668dc5dff6977c913f6ecd21dbd15b41563409a18/opencv_python_headless-4.9.0.80-cp37-abi3-macosx_11_0_arm64.whl", hash = "sha256:e0ee54e27be493e8f7850847edae3128e18b540dac1d7b2e4001b8944e11e1c6", size = 35354670, upload-time = "2023-12-31T16:38:31.588Z" },
+    { url = "https://files.pythonhosted.org/packages/36/37/225a1f8be42610ffecf677558311ab0f9dfdc63537c250a2bce76762a380/opencv_python_headless-4.9.0.80-cp37-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:57ce2865e8fec431c6f97a81e9faaf23fa5be61011d0a75ccf47a3c0d65fa73d", size = 28954368, upload-time = "2023-12-31T16:40:00.838Z" },
+    { url = "https://files.pythonhosted.org/packages/71/19/3c65483a80a1d062d46ae20faf5404712d25cb1dfdcaf371efbd67c38544/opencv_python_headless-4.9.0.80-cp37-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:976656362d68d9f40a5c66f83901430538002465f7db59142784f3893918f3df", size = 49591873, upload-time = "2023-12-31T13:34:44.316Z" },
+    { url = "https://files.pythonhosted.org/packages/10/98/300382ff6ddff3a487e808c8a76362e430f5016002fcbefb3b3117aad32b/opencv_python_headless-4.9.0.80-cp37-abi3-win32.whl", hash = "sha256:11e3849d83e6651d4e7699aadda9ec7ed7c38957cbbcb99db074f2a2d2de9670", size = 28488841, upload-time = "2023-12-31T13:34:31.974Z" },
+    { url = "https://files.pythonhosted.org/packages/20/44/458a0a135866f5e08266566b32ad9a182a7a059a894effe6c41a9c841ff1/opencv_python_headless-4.9.0.80-cp37-abi3-win_amd64.whl", hash = "sha256:a8056c2cb37cd65dfcdf4153ca16f7362afcf3a50d600d6bb69c660fc61ee29c", size = 38536073, upload-time = "2023-12-31T13:34:39.675Z" },
 ]
 
 [[package]]

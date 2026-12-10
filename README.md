@@ -25,8 +25,6 @@ uv add git+https://github.com/Bayer-Group/mr-image-metrics.git
 
 PyTorch is installed from PyPI. If you need a build for a specific CUDA version, install `torch==2.0.1` and `torchvision==0.15.2` following the [PyTorch instructions](https://pytorch.org/get-started/previous-versions/#v201) first.
 
-On headless Linux machines (Docker, servers), OpenCV may fail with `ImportError: libGL.so.1`. Install the system library with `sudo apt-get install -y libgl1`.
-
 ## Development
 
 ```

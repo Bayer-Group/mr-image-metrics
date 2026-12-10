@@ -19,11 +19,9 @@ dependencies = [
     "torch==2.0.1",
     "torchvision==0.15.2",
     "lpips>=0.1.4,<0.2",
-    "brisque>=0.0.16,<0.0.17",
-    # brisque uses svmutil.PRECOMPUTED, which was removed in libsvm-official 3.36
-    "libsvm-official<3.36",
+    "brisque[opencv-python-headless]>=0.2.0,<0.3",
     "scikit-image==0.22.0",
-    "opencv-python==4.9.0.80",
+    "opencv-python-headless==4.9.0.80",
     "elasticdeform>=0.5.1,<0.6",
 ]
 
