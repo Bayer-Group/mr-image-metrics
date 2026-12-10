@@ -3,6 +3,7 @@ from typing import Any
 import numpy as np
 
 from medimetrics.base import NonRefMetric
+from medimetrics.utils import as_float_image
 
 
 class BlurRatio(NonRefMetric):
@@ -19,6 +20,8 @@ class BlurRatio(NonRefMetric):
     """
 
     def compute(self, image: np.ndarray, **kwargs: Any) -> float:
+        image = as_float_image(image)
+
         # Compute gradients
         image_xplus1 = np.roll(image, 1, axis=0)
         image_xminus1 = np.roll(image, -1, axis=0)
@@ -73,6 +76,8 @@ class MeanBlur(NonRefMetric):
     """
 
     def compute(self, image: np.ndarray, **kwargs: Any) -> float:
+        image = as_float_image(image)
+
         # Compute gradients
         image_xplus1 = np.roll(image, 1, axis=0)
         image_xminus1 = np.roll(image, -1, axis=0)

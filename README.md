@@ -31,7 +31,7 @@ PyTorch is installed from PyPI. If you need a build for a specific CUDA version,
 git clone https://github.com/Bayer-Group/mr-image-metrics.git
 cd mr-image-metrics
 uv sync                       # creates .venv with all dependencies (uv downloads Python if needed)
-uv run pytest tests/test.py   # run the tests
+uv run pytest                 # run all tests (GPU tests are skipped if no GPU is available)
 ```
 
 # Example Usage
@@ -59,6 +59,24 @@ print(blur_effect.compute(image_test_blurred))
 > 0.9772262051422484
 
 ```
+
+## Input Images
+
+Images are 2D NumPy arrays. Integer images (e.g. `uint16` or `int16` from DICOM files) can be passed directly. They are converted to float internally, so the result depends only on the pixel values and not on the data type.
+
+Exception: BRISQUE uses the [brisque](https://pypi.org/project/brisque/) package, which scales integer images by the maximum value of their data type (e.g. `uint8` images by 255).
+
+## GPU
+
+SSIM, MS-SSIM, CW-SSIM, LPIPS and DISTS use PyTorch. By default they run on the CPU, also when a GPU is available, so the results do not depend on whether a machine has a GPU. To use a GPU, pass the device when you create the metric:
+
+```
+from medimetrics.metrics import DISTS
+
+dists = DISTS(device="cuda")
+```
+
+Results on a GPU can differ slightly from CPU results, for example because recent NVIDIA GPUs use the lower-precision TF32 format for convolutions by default.
 
 # Metrics
 

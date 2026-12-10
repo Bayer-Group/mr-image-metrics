@@ -1,4 +1,4 @@
-from typing import Any, List
+from typing import Any, List, Union
 
 import numpy as np
 import torch
@@ -6,6 +6,7 @@ import torch.nn.functional as F
 from scipy.ndimage import binary_erosion
 
 from medimetrics.base import FullRefMetric
+from medimetrics.utils import as_float_image
 
 
 def gaussian_kernel(dims: int, kernel_size: int, sigma: float) -> torch.Tensor:
@@ -30,8 +31,14 @@ def gaussian_kernel(dims: int, kernel_size: int, sigma: float) -> torch.Tensor:
 
 
 class SSIM(FullRefMetric):
-    def __init__(self) -> None:
-        pass
+    def __init__(self, device: Union[str, torch.device] = "cpu") -> None:
+        """
+        Parameters:
+        -----------
+        device:
+            torch device used for the computation: "cpu" (default) or e.g. "cuda" to use a GPU
+        """
+        self.device = torch.device(device)
 
     def compute(
         self,
@@ -69,6 +76,8 @@ class SSIM(FullRefMetric):
 
         """
 
+        image_true, image_test = as_float_image(image_true), as_float_image(image_test)
+
         # If no data range is given, it is calculated from the range of the data, restricted to the passed or full mask
         if data_range is None:
             data_range = np.maximum(np.max(image_true), np.max(image_test)) - np.minimum(
@@ -79,8 +88,7 @@ class SSIM(FullRefMetric):
         c1 = pow(k1 * data_range, 2)
         c2 = pow(k2 * data_range, 2)
 
-        # check if gpu is available:
-        device = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
+        device = self.device
         kernel = gaussian_kernel(2, kernel_size, sigma).to(device)
 
         # convert to Tensors
@@ -120,8 +128,14 @@ class SSIM(FullRefMetric):
 
 
 class MSSSIM(FullRefMetric):
-    def __init__(self) -> None:
-        pass
+    def __init__(self, device: Union[str, torch.device] = "cpu") -> None:
+        """
+        Parameters:
+        -----------
+        device:
+            torch device used for the computation: "cpu" (default) or e.g. "cuda" to use a GPU
+        """
+        self.device = torch.device(device)
 
     def compute(
         self,
@@ -156,12 +170,16 @@ class MSSSIM(FullRefMetric):
                 standard deviation of Gaussian distribution for weighting
                 the kernel
             betas:
-
-        sigma: float = 1.5,
+                weights of the scales; the number of betas is the number of scales.
+                The image must have at least kernel_size * 2 ** (len(betas) - 1) pixels per side
+                (176 for the default values), otherwise a ValueError is raised.
+                For smaller images, use fewer scales, e.g. betas=[0.0448, 0.2856, 0.3001].
             kwargs:
                 place holder for keyword parameters
 
         """
+
+        image_true, image_test = as_float_image(image_true), as_float_image(image_test)
 
         # If no data range is given, it is calculated from the range of the data, restricted to the passed or full mask
         data_range_was_None = False
@@ -171,21 +189,19 @@ class MSSSIM(FullRefMetric):
             )
             data_range_was_None = True
 
-        # Check if image size is large enough for number of downsampling steps:
-        while (
-            True in [image_test.shape[d] < 2 ** len(betas) for d in range(2, len(image_test.shape))]
-            or True
-            in [
-                image_test.shape[d] < (kernel_size - 1) * max(1, (len(betas) - 1)) ** 2
-                for d in range(2, len(image_test.shape))
-            ]
-            and len(betas) > 2
-        ):
-            # Reducing betas from {betas} to {betas[0:-2]} to accommodate too small image size: {preds.shape}")
-            betas = betas[0:-2]
+        # Check if the image is large enough for the number of scales: after padding, convolution and cropping, the
+        # SSIM map of an image with n pixels per side has n + 1 - kernel_size pixels per side. So at the coarsest
+        # scale the image needs at least kernel_size pixels per side. Otherwise the cropped map is empty (result NaN)
+        # or the reflect padding fails.
+        min_size = kernel_size * 2 ** (len(betas) - 1)
+        if min(image_test.shape[-2:]) < min_size:
+            raise ValueError(
+                f"MS-SSIM with {len(betas)} scales and kernel_size={kernel_size} needs images of at least "
+                f"{min_size} x {min_size} pixels, but got {tuple(image_test.shape)}. "
+                f"Use fewer scales (shorter betas) or a smaller kernel_size."
+            )
 
-        # check if gpu is available:
-        device = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
+        device = self.device
         kernel = gaussian_kernel(2, kernel_size, sigma).to(device)
 
         pad = kernel_size // 2
@@ -244,12 +260,14 @@ class MSSSIM(FullRefMetric):
             ssim_cropped = ssim[..., pad:-pad, pad:-pad]
             cs_cropped = contrast_sensitivity[..., pad:-pad, pad:-pad]
 
-            mcs_list.append(cs_cropped.mean())
+            # Clamp negative values to 0 (as torchmetrics does by default for MS-SSIM),
+            # because a negative value raised to the power of a beta < 1 gives NaN.
+            mcs_list.append(torch.relu(cs_cropped.mean()))
 
             preds = F.avg_pool2d(preds, (2, 2))
             target = F.avg_pool2d(target, (2, 2))
 
-        mcs_list[-1] = ssim_cropped.mean()
+        mcs_list[-1] = torch.relu(ssim_cropped.mean())
 
         # stack different scales into channel dimension:
         mcs_stack = torch.stack(mcs_list)

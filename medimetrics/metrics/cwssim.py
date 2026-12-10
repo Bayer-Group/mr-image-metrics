@@ -1,5 +1,5 @@
 import math
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Tuple, Union
 
 import numpy as np
 import torch
@@ -7,45 +7,66 @@ import torch.nn.functional as F
 
 from medimetrics.base import FullRefMetric
 
+# steerable pyramid filters: (hl0, le, b, s, indF, indB)
+PyramidFilters = Tuple[
+    torch.Tensor, List[torch.Tensor], List[torch.Tensor], List[torch.Tensor], List[torch.Tensor], List[torch.Tensor]
+]
+
 
 class CWSSIM(FullRefMetric):
-    def __init__(self) -> None:
-        self.pyramid_initialized = False
+    def __init__(self, device: Union[str, torch.device] = "cpu") -> None:
+        """
+        Parameters:
+        -----------
+        device:
+            torch device used for the computation: "cpu" (default) or e.g. "cuda" to use a GPU
+        """
+        self.device = torch.device(device)
+        # The pyramid filters depend on the (padded) image size. They are slow to build,
+        # so they are built once per size and device and then reused.
+        self._pyramid_cache: Dict[Tuple[int, int, int, str], PyramidFilters] = {}
 
     def init_pyramid(
         self, size_length: int = 256, K: int = 8, N: int = 4, device: torch.device = torch.device("cpu")
     ) -> None:
-        if not self.pyramid_initialized:
-            self.pyramid_initialized = True
-            self.K = K
-            self.N = N
-            self.hilb = True
-            self.includeHF = True
+        """Select the steerable pyramid filters for images of size (size_length, size_length)."""
+        self.K = K
+        self.N = N
+        self.hilb = True
+        self.includeHF = True
 
-            size = (size_length, size_length // 2 + 1)
+        key = (size_length, K, N, str(device))
+        if key not in self._pyramid_cache:
+            self._pyramid_cache[key] = self.build_pyramid_filters(size_length, K, N, device)
+        self.hl0, self.le, self.b, self.s, self.indF, self.indB = self._pyramid_cache[key]
 
-            self.hl0 = self.HL0_matrix(size).unsqueeze(0).unsqueeze(0).unsqueeze(0).to(device)
+    def build_pyramid_filters(self, size_length: int, K: int, N: int, device: torch.device) -> PyramidFilters:
+        size = (size_length, size_length // 2 + 1)
 
-            self.le = []
-            self.b = []
-            self.s = []
+        hl0 = self.HL0_matrix(size).unsqueeze(0).unsqueeze(0).unsqueeze(0).to(device)
 
-            self.indF = [self.freq_shift(size[0], True, device)]
-            self.indB = [self.freq_shift(size[0], False, device)]
+        le = []
+        b = []
+        s = []
 
-            for n in range(N):
-                le_m = self.L_matrix_cropped(size).unsqueeze(0).unsqueeze(0).unsqueeze(0).unsqueeze(0).to(device)
-                b_m = self.B_matrix(K, size).unsqueeze(0).unsqueeze(0).unsqueeze(0).to(device)
-                s_m = self.S_matrix(K, size).unsqueeze(0).unsqueeze(0).unsqueeze(0).to(device)
+        indF = [self.freq_shift(size[0], True, device)]
+        indB = [self.freq_shift(size[0], False, device)]
 
-                self.le.append(le_m.div_(4))
-                self.b.append(b_m)
-                self.s.append(s_m)
+        for n in range(N):
+            le_m = self.L_matrix_cropped(size).unsqueeze(0).unsqueeze(0).unsqueeze(0).unsqueeze(0).to(device)
+            b_m = self.B_matrix(K, size).unsqueeze(0).unsqueeze(0).unsqueeze(0).to(device)
+            s_m = self.S_matrix(K, size).unsqueeze(0).unsqueeze(0).unsqueeze(0).to(device)
 
-                size = (le_m.size(-2), le_m.size(-1))
+            le.append(le_m.div_(4))
+            b.append(b_m)
+            s.append(s_m)
 
-                self.indF.append(self.freq_shift(size[0], True, device))
-                self.indB.append(self.freq_shift(size[0], False, device))
+            size = (le_m.size(-2), le_m.size(-1))
+
+            indF.append(self.freq_shift(size[0], True, device))
+            indB.append(self.freq_shift(size[0], False, device))
+
+        return hl0, le, b, s, indF, indB
 
     def compute(self, image_true: np.ndarray, image_test: np.ndarray, **kwargs: Any) -> float:
         """Computes the complex-weighted ssim metric value and the metric
@@ -73,7 +94,7 @@ class CWSSIM(FullRefMetric):
         https://www.mathworks.com/matlabcentral/fileexchange/43017-complex-wavelet-structural-similarity-index-cw-ssim
         """
 
-        device = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
+        device = self.device
 
         ori = 8
         level = 4
@@ -246,14 +267,10 @@ class CWSSIM(FullRefMetric):
         return le.narrow(0, ns[1] - 1, ns[0]).narrow(1, 0, ns[1])
 
     def freq_shift(self, imgSize: int, fwd: bool, device: torch.device) -> torch.Tensor:
-        ind = torch.LongTensor(imgSize).to(device)
-        sgn = 1
-        if fwd:
-            sgn = -1
-        for i in range(imgSize):
-            ind[i] = (i + sgn * ((imgSize - 1) // 2)) % imgSize
-
-        return torch.Tensor(np.array(ind)).to(torch.long)
+        sgn = -1 if fwd else 1
+        ind = [(i + sgn * ((imgSize - 1) // 2)) % imgSize for i in range(imgSize)]
+        # create the index tensor directly on the device (np.array() cannot read GPU tensors)
+        return torch.tensor(ind, dtype=torch.long, device=device)
 
     ##########
     def sp5_filters(self) -> Dict[str, np.ndarray]:

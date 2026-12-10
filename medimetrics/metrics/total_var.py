@@ -3,6 +3,7 @@ from typing import Any
 import numpy as np
 
 from medimetrics.base import NonRefMetric
+from medimetrics.utils import as_float_image
 
 
 class MeanTotalVar(NonRefMetric):
@@ -19,6 +20,7 @@ class MeanTotalVar(NonRefMetric):
     """
 
     def compute(self, image: np.ndarray, **kwargs: Any) -> float:
+        image = as_float_image(image)
         xplus1 = np.roll(image, shift=1, axis=0)
         yplus1 = np.roll(image, shift=1, axis=1)
 

@@ -4,6 +4,7 @@ import numpy as np
 from skimage.filters import laplace
 
 from medimetrics.base import NonRefMetric
+from medimetrics.utils import as_float_image
 
 
 class VarLaplace(NonRefMetric):
@@ -18,4 +19,5 @@ class VarLaplace(NonRefMetric):
             Reference image
         """
 
+        image = as_float_image(image)
         return np.var(laplace(image))

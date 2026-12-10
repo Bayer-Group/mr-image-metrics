@@ -5,6 +5,7 @@ from scipy.ndimage import binary_erosion
 from skimage.feature import canny
 
 from medimetrics.base import NonRefMetric
+from medimetrics.utils import as_float_image
 
 
 def select_edges_by_dims(image: np.ndarray, binary_edges: np.ndarray) -> List[np.ndarray]:
@@ -191,6 +192,8 @@ class BlurJNB(NonRefMetric):
             threshold for edge blocks (default in original paper: 0.002)
         """
 
+        image = as_float_image(image)
+
         # set default data_range:
         if data_range is None:
             data_range = np.max(image) - np.min(image)
@@ -199,24 +202,17 @@ class BlurJNB(NonRefMetric):
 
         processed_blocks = 0
 
-        x_chunks = int(np.ceil((image.shape[0]) / block_size))
-        y_chunks = int(np.ceil((image.shape[1]) / block_size))
-
         block_distortions = []
 
-        # scan each block
-        for x in range(x_chunks):
-            cx = x * block_size
-
-            for y in range(y_chunks):
-                cy = y * block_size
-
-                edge_chunk = canny_edges[cy : cy + block_size, cx : cx + block_size]
+        # scan each block (columns: axis 1, rows: axis 0)
+        for col in range(0, image.shape[1], block_size):
+            for row in range(0, image.shape[0], block_size):
+                edge_chunk = canny_edges[row : row + block_size, col : col + block_size]
 
                 # process further if chunk is edge chunk
                 if np.count_nonzero(edge_chunk) / (block_size * block_size) > edge_block_threshold:
                     processed_blocks += 1
-                    lum_chunk = image[cy : cy + block_size, cx : cx + block_size]
+                    lum_chunk = image[row : row + block_size, col : col + block_size]
 
                     # estimate local contrast of edge and compute corresponding edge width
                     block_contrast = lum_chunk.max() - lum_chunk.min()
@@ -278,6 +274,8 @@ class BlurCPBD(NonRefMetric):
         edge_block_threshold:
             threshold for edge blocks (default in original paper: 0.002)
         """
+
+        image = as_float_image(image)
 
         # set default data_range:
         if data_range is None:
@@ -355,6 +353,8 @@ class BlurWidths(NonRefMetric):
         data_range:
             By default use joint maximum - joint minimum
         """
+
+        image = as_float_image(image)
 
         # set default data_range:
         if data_range is None:

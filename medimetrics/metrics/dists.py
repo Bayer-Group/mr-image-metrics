@@ -1,5 +1,5 @@
 import os
-from typing import Any, List
+from typing import Any, List, Union
 
 import numpy as np
 import torch
@@ -118,8 +118,15 @@ class DISTNet(torch.nn.Module):
 
 
 class DISTS(FullRefMetric):
-    def __init__(self) -> None:
-        self.dists_network = DISTNet()
+    def __init__(self, device: Union[str, torch.device] = "cpu") -> None:
+        """
+        Parameters:
+        -----------
+        device:
+            torch device used for the computation: "cpu" (default) or e.g. "cuda" to use a GPU
+        """
+        self.device = torch.device(device)
+        self.dists_network = DISTNet().to(self.device)
 
     """
     Parameters:
@@ -131,11 +138,9 @@ class DISTS(FullRefMetric):
     """
 
     def compute(self, image_true: np.ndarray, image_test: np.ndarray, **kwargs: Any) -> float:
-        device = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
-        image_true_T = torch.Tensor(image_true.copy()).unsqueeze(0).repeat(3, 1, 1).unsqueeze(0)
-        image_test_T = torch.Tensor(image_test.copy()).unsqueeze(0).repeat(3, 1, 1).unsqueeze(0)
-
-        self.dists_network = self.dists_network.to(device)
+        # convert to Tensor and move to the same device as the network:
+        image_true_T = torch.Tensor(image_true.copy()).unsqueeze(0).repeat(3, 1, 1).unsqueeze(0).to(self.device)
+        image_test_T = torch.Tensor(image_test.copy()).unsqueeze(0).repeat(3, 1, 1).unsqueeze(0).to(self.device)
 
         score = self.dists_network(image_true_T, image_test_T).cpu().numpy()
 

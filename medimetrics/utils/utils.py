@@ -1,6 +1,19 @@
 import numpy as np
 
 
+def as_float_image(image: np.ndarray) -> np.ndarray:
+    """Return the image as a float array, so that a metric depends only on the pixel values and not on the data type.
+
+    Integer, boolean and float16 images are converted to float64, because NumPy arithmetic on these types can overflow
+    (e.g. negative differences of uint16 values) or lose precision. All other images (e.g. float32 or float64 in any
+    byte order, masked arrays) are returned unchanged.
+    """
+    image = np.asanyarray(image)
+    if image.dtype.kind in "biu" or (image.dtype.kind == "f" and image.dtype.itemsize < 4):
+        return image.astype(np.float64)
+    return image
+
+
 def reflect_pad_with_mask(image: np.ndarray, mask: np.ndarray, pad_width: int = 1) -> np.ndarray:
     if mask is None:
         mask = np.ones_like(image)
