@@ -7,7 +7,7 @@ Dohmen, M., Klemens, M.A., Baltruschat, I.M., Truong, T., Lenga, M., Similarity 
 
 # Installation
 
-Requires Python 3.9–3.11. We recommend [uv](https://docs.astral.sh/uv/getting-started/installation/).
+Requires Python 3.11. We recommend [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 Install directly from GitHub into your current environment:
 
