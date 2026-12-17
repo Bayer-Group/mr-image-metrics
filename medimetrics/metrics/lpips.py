@@ -1,5 +1,5 @@
 import warnings
-from typing import Any
+from typing import Any, Union
 
 import lpips as lp
 import numpy as np
@@ -9,10 +9,17 @@ from medimetrics.base import FullRefMetric
 
 
 class LPIPS(FullRefMetric):
-    def __init__(self) -> None:
+    def __init__(self, device: Union[str, torch.device] = "cpu") -> None:
+        """
+        Parameters:
+        -----------
+        device:
+            torch device used for the computation: "cpu" (default) or e.g. "cuda" to use a GPU
+        """
+        self.device = torch.device(device)
         with warnings.catch_warnings():
             warnings.filterwarnings("ignore", category=UserWarning)
-            self.loss_fn_alex = lp.LPIPS(net="alex", verbose=False)  # best forward scores
+            self.loss_fn_alex = lp.LPIPS(net="alex", verbose=False).to(self.device)  # best forward scores
 
     """
     Parameters:
@@ -24,13 +31,9 @@ class LPIPS(FullRefMetric):
     """
 
     def compute(self, image_true: np.ndarray, image_test: np.ndarray, **kwargs: Any) -> float:
-        device = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
-
-        self.loss_fn_alex = self.loss_fn_alex.to(device)
-
-        # convert to Tensor and move to gpu:
-        T_image_true = torch.Tensor(image_true.copy()).to(device)
-        T_image_test = torch.Tensor(image_test.copy()).to(device)
+        # convert to Tensor and move to the selected device:
+        T_image_true = torch.Tensor(image_true.copy()).to(self.device)
+        T_image_test = torch.Tensor(image_test.copy()).to(self.device)
 
         T_image_true_RGB = torch.stack([T_image_true, T_image_true, T_image_true], dim=0).unsqueeze(0)
         T_image_test_RGB = torch.stack([T_image_test, T_image_test, T_image_test], dim=0).unsqueeze(0)

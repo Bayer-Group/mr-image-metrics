@@ -7,7 +7,31 @@ Dohmen, M., Klemens, M.A., Baltruschat, I.M., Truong, T., Lenga, M., Similarity 
 
 # Installation
 
-Requires Python 3.11. We recommend [uv](https://docs.astral.sh/uv/getting-started/installation/).
+Requires Python 3.11 and [uv](https://docs.astral.sh/uv/getting-started/installation/) 0.13.15 or newer. Upgrade an existing uv installation with `uv self update`.
+
+## Set up from a checkout
+
+```sh
+git clone https://github.com/Bayer-Group/mr-image-metrics.git
+cd mr-image-metrics
+```
+
+Choose a PyTorch build:
+
+| Build | Install | Run tests |
+| --- | --- | --- |
+| CPU (default) | `uv sync` | `uv run pytest` |
+| NVIDIA CUDA 13.2 | `uv sync --no-group cpu --group cuda` | `uv run --no-group cpu --group cuda pytest` |
+
+Both commands create or update `.venv` and use uv-managed Python, downloading it if needed. The CUDA build requires a compatible NVIDIA GPU and driver on Windows or Linux. To check that PyTorch can see your GPU, run:
+
+```sh
+uv run --no-group cpu --group cuda python -c "import torch; assert torch.cuda.is_available(); print(torch.cuda.get_device_name(0))"
+```
+
+Use the same group flags with `uv run` to keep the CUDA build. Running `uv sync` or `uv run` without those flags switches back to the CPU build. GPU tests are skipped when CUDA is unavailable.
+
+## Install as a dependency
 
 Install directly from GitHub into your current environment:
 
@@ -23,16 +47,7 @@ uv add git+https://github.com/Bayer-Group/mr-image-metrics.git
 
 (Plain `pip install git+https://github.com/Bayer-Group/mr-image-metrics.git` works as well.)
 
-PyTorch is installed from PyPI. If you need a build for a specific CUDA version, install `torch==2.0.1` and `torchvision==0.15.2` following the [PyTorch instructions](https://pytorch.org/get-started/previous-versions/#v201) first.
-
-## Development
-
-```
-git clone https://github.com/Bayer-Group/mr-image-metrics.git
-cd mr-image-metrics
-uv sync                       # creates .venv with all dependencies (uv downloads Python if needed)
-uv run pytest tests/test.py   # run the tests
-```
+The build selection above applies to this checkout. When adding the library to another project, configure PyTorch in that project's environment using the [PyTorch installation instructions](https://pytorch.org/get-started/locally/).
 
 # Example Usage
 
@@ -59,6 +74,24 @@ print(blur_effect.compute(image_test_blurred))
 > 0.9772262051422484
 
 ```
+
+## Input Images
+
+Images are 2D NumPy arrays. Integer images (e.g. `uint16` or `int16` from DICOM files) can be passed directly. They are converted to float internally, so the result depends only on the pixel values and not on the data type.
+
+Exception: BRISQUE uses the [brisque](https://pypi.org/project/brisque/) package, which scales integer images by the maximum value of their data type (e.g. `uint8` images by 255).
+
+## GPU
+
+SSIM, MS-SSIM, CW-SSIM, LPIPS and DISTS use PyTorch. By default they run on the CPU, also when a GPU is available, so the results do not depend on whether a machine has a GPU. To use a GPU, install the CUDA build above and pass the device when you create the metric:
+
+```
+from medimetrics.metrics import DISTS
+
+dists = DISTS(device="cuda")
+```
+
+Results on a GPU can differ slightly from CPU results.
 
 # Metrics
 

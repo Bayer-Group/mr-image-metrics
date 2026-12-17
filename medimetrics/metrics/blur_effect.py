@@ -5,6 +5,7 @@ from scipy.ndimage import uniform_filter1d
 from skimage.filters import sobel
 
 from medimetrics.base import NonRefMetric
+from medimetrics.utils import as_float_image
 
 
 class BlurEffect(NonRefMetric):
@@ -25,6 +26,7 @@ class BlurEffect(NonRefMetric):
         See: https://scikit-image.org/docs/stable/api/skimage.measure.html#skimage.measure.blur_effect
         """
 
+        image = as_float_image(image)
         shape = image.shape
         B = []
 
